@@ -1,21 +1,30 @@
 # -*- mode: python ; coding: utf-8 -*-
-# NovaAgent - Spec con DLLs nativas de llama-cpp incluidas
+# Spec blindado modo carpeta: arranque rapido y sin carpetas obligatorias
 import sys
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 PROJECT_DIR = Path(SPECPATH).parent
-
 block_cipher = None
 
-# REPARACION: recoger TODO llama_cpp (incluye sus DLLs nativas)
+# Motor llama_cpp con sus DLLs nativas
 datas_llama, binaries_llama, hiddenimports_llama = collect_all('llama_cpp')
 
-# Carpetas del proyecto que existan
+# Solo incluir carpetas que existan realmente
 datas = list(datas_llama)
 for folder in ['config', 'docs', 'assets']:
     if (PROJECT_DIR / folder).is_dir():
         datas.append((folder, folder))
+
+# Incluir el paquete novaagent como datos (doble via de seguridad)
+if (PROJECT_DIR / 'novaagent').is_dir():
+    datas.append(('novaagent', 'novaagent'))
+
+# Registrar todos los submodulos de novaagent
+try:
+    hidden_nova = collect_submodules('novaagent')
+except Exception:
+    hidden_nova = []
 
 icon_path = PROJECT_DIR / 'assets' / 'icon.ico'
 icon_value = str(icon_path) if icon_path.exists() else None
@@ -29,17 +38,7 @@ a = Analysis(
         'PySide6.QtCore',
         'PySide6.QtGui',
         'PySide6.QtWidgets',
-        'novaagent',
-        'novaagent.engine',
-        'novaagent.engine.llm_engine',
-        'novaagent.engine._engine_impl',
-        'novaagent.engine.model_downloader',
-        'novaagent.ui',
-        'novaagent.ui.desktop_app',
-        'novaagent.ui._desktop_impl',
-        'novaagent.core',
-        'novaagent.utils',
-    ] + list(hiddenimports_llama),
+    ] + list(hiddenimports_llama) + list(hidden_nova),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -55,17 +54,13 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='NovaAgent',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    upx_exclude=[],
-    runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -73,4 +68,15 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=icon_value,
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name='NovaAgent',
 )
