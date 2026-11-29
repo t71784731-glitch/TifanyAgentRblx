@@ -1,4 +1,3 @@
-; NovaAgent - Instalador simple y robusto
 !include "MUI2.nsh"
 
 Name "NovaAgent"
@@ -24,7 +23,7 @@ RequestExecutionLevel user
 Section "Instalar"
     SectionIn RO
     SetOutPath $INSTDIR
-    File "dist\NovaAgent.exe"
+    File /r "dist\NovaAgent\*"
 
     CreateDirectory "$APPDATA\NovaAgent\models"
     CreateDirectory "$APPDATA\NovaAgent\logs"
