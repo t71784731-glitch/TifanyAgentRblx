@@ -40,14 +40,7 @@ jobs:
 
     - name: Create portable ZIP
       run: |
-        Compress-Archive -Path dist\NovaAgent.exe -DestinationPath NovaAgent-Portable.zip
-
-    - name: Upload Windows Executable
-      uses: actions/upload-artifact@v4
-      with:
-        name: NovaAgent-Windows-Exe
-        path: dist/NovaAgent.exe
-        retention-days: 30
+        Compress-Archive -Path dist\NovaAgent\* -DestinationPath NovaAgent-Portable.zip
 
     - name: Upload Windows Installer
       uses: actions/upload-artifact@v4
