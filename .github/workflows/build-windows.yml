@@ -24,6 +24,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+        pip uninstall -y llama-cpp-python
+        $env:CMAKE_ARGS="-DGGML_AVX512=OFF -DGGML_AVX_VNNI=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_AVX=ON -DGGML_F16C=ON"
+        pip install llama-cpp-python --no-cache-dir --force-reinstall --no-binary llama-cpp-python
         pip install pyinstaller
 
     - name: Build executable with PyInstaller
